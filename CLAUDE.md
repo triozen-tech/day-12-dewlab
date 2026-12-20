@@ -50,8 +50,21 @@ This repo builds **one showcase website per day**. The team films the laptop scr
 
 **Every round starts by re-reading `docs/LESSONS.md`.** Stop after **every** round, tell the user in plain simple language what to check, and wait for their "ok".
 
+### Build modes: LEAN (Pro) or FULL (Max)
+At the very start of every new day (Round 0), **ask first: "Which plan today: Pro or Max?"** and wait for the answer. Write the chosen mode at the top of that day's `site/DESIGN.md` (e.g. `**Mode: LEAN (Pro)**`) and follow it in every round. Both modes: same design quality, same Round 0 + 5 rounds, desktop 1440×900 only.
+
+**LEAN mode (Pro)**: we film manually. Wherever a round below says otherwise, this wins:
+- **No** reel recording, `npm run reel` / `record-check` / freezedetect, re-recording or contact sheets.
+- **No** record pointer, touch-ring demos or hands-free click scripts.
+- `?record=1` = a simple smooth auto-scroll only (for manual filming).
+- Screenshots only in Round 1 (one per section, 1440×900); in later rounds only if the user asks.
+- Reports: at most 10 short lines, no big tables (the Motion map check is a short list).
+- Keep: `?static=1`, `npm run build` + `npm run check`, `npm run cover` in Round 5, short SITES-LOG + LESSONS entries.
+
+**FULL mode (Max)**: everything as written below: recorded 1440 reels after each round that must PASS, record pointer, hands-free scripts, full screenshots and reports.
+
 ### Round 0 — Design direction (no code yet)
-0. **Read `docs/LESSONS.md`.**
+0. **Ask "Which plan today: Pro or Max?"** and wait (see Build modes). Then **read `docs/LESSONS.md`.**
 1. **Clear the previous site's assets**: delete the old site's raw files, images and frames (`raw/*`, `public/images/<old-slug>/`, `public/frames/<old-slug>-*`, `cover.jpg`) and any demo assets (they are tracked in git now), so only the new site's assets exist. The old site stays safe in its own day folder (and in the local `archive/`).
 2. **Read the brief** (brand, what it sells, audience, mood, assets in `raw/` and `public/images/`).
 3. **Read `docs/SITES-LOG.md`** (what the last sites looked like), **`docs/DESIGN-MENU.md`**, **`docs/SECTION-MENU.md`** and **`docs/MOTION-MENU.md`**, and open **`/lab/sections`** (every layout, live) and **`/lab`** (the M38+ effects).
@@ -104,12 +117,13 @@ This repo builds **one showcase website per day**. The team films the laptop scr
 4. No console errors; `npm run build` passes.
 5. Set `meta.record.duration` so the **whole page scrolls in 25–40 s** (reel length). Test: `npm run build && npm start` → `npm run reel` (or watch `http://localhost:3004/?record=1`).
 6. **Final checks**: `npm run reel -- <day-NN-slug>-final` (PASS), `npm run check`. Send the user the 1440 reel.
-   - **Reel cover** (locked spec: `docs/COVER.md`): take the hero frame from the final reel → `raw/cover-shot.jpg`; cut out **one clean object, never a person** (`npm run cutout`; if the cutout env is missing, run `npm run cutout:setup` first, automatically, don't ask) → `raw/cover-object.png`; then `npm run cover -- --day <N> --niche "<WORD>" --accent "<accent>"` → `recordings/day-NN-cover.jpg` (cover-check runs on it; nudge with `--object-cx` / `--object-bottom` if the object covers the headline or the nav button). Copy it to `/Users/hosanna/3D Websites/covers/day-NN-cover.jpg`.
+   - **Reel cover** (locked spec: `docs/COVER.md`): take the hero frame from the final reel (LEAN: a live 1440×900 screenshot of the hero with `?static=1`) → `raw/cover-shot.jpg`; cut out **one clean object, never a person** (`npm run cutout`; if the cutout env is missing, run `npm run cutout:setup` first, automatically, don't ask) → `raw/cover-object.png`; then `npm run cover -- --day <N> --niche "<WORD>" --accent "<accent>"` → `recordings/day-NN-cover.jpg` (cover-check runs on it; nudge with `--object-cx` / `--object-bottom` if the object covers the headline or the nav button). Copy it to `/Users/hosanna/3D Websites/covers/day-NN-cover.jpg`.
 7. **Add a row to `docs/SITES-LOG.md`** (including the Motion column: loader · hero · signature codes, the **Layouts column**: every section's layout code, and the **Traveling object column**: F code + its path, or "—"), **add the day's new lessons to `docs/LESSONS.md`**, and run `npm run archive -- <day-NN-slug>` (skill: **`archive-day`**, which also commits and pushes the day's repo when asked).
 8. **Repo check**: run `npm run assets` (nothing over 50 MB outside LFS) and `git ls-files`, and confirm the repo only contains the current site's assets (`raw/`, frames, images, cover), the engine, the pattern library and the kit docs: no other brand names (`git grep -il <old names>`) and no other site's images. Report the file list (grouped by folder) and the total size (`git ls-files -z | xargs -0 du -ch | tail -1`).
 9. Report back in plain simple language: the section list, anything skipped, and the filming command (see `docs/RECORDING.md`).
 
 ### Checks every round (Rounds 1–5)
+**LEAN mode:** skip the reel below; each round only needs `npm run build` + `npm run check` passing and `?static=1` showing every section. **FULL mode:** all of it.
 Every round starts by re-reading `docs/LESSONS.md`. Skills: **`record-check`** (and `cover-check` for the reel cover). Run against the production server (`npm run build && npm start`):
 1. **`npm run reel -- <day-NN-slug>-r<round>`**: records `?record=1` at **1440×900 only**, trims it to the page (first paint → end of the auto-scroll), runs **freezedetect** (n=0.002, d=0.4 s) and **frame-diff** (no stretch ≥ 0.3 s without change) and prints PASS / FAIL. It must PASS. If it reports < ~50 fps captured, the machine is busy: re-run (don't "fix" the site for a recorder hiccup). Look at any flagged spot before changing anything. (Round 1 has no motion yet: skip the reel.)
 2. Fix every problem **before** saying the round is done. The checks run on the 1440×900 recording only.
